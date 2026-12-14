@@ -41,7 +41,7 @@ class EmailPartyTests(MatchingFixtureMixin, TestCase):
 
 class ScopeTests(MatchingFixtureMixin, TestCase):
     def test_waiting_means_unmatched_flagged_or_stale(self):
-        unmatched = self.stored(self.inbound(sender="x@gmail.com"))
+        unmatched = self.stored(self.inbound(sender="x@demo_email.com"))
         flagged = self.stored(self.inbound(), client=self.acme, match_method=MatchMethod.DOMAIN,
                               needs_review=True)
         stale = self.stored(self.inbound(), client=self.acme, match_method=MatchMethod.STALE)
@@ -54,10 +54,10 @@ class ScopeTests(MatchingFixtureMixin, TestCase):
     def test_contact_scope_is_emails_involving_its_addresses(self):
         new = Contact.objects.create(client=self.acme, first_name="N", last_name="N",
                                      email="new@acme.com")
-        ContactEmail.objects.create(contact=new, email="new.personal@gmail.com")
+        ContactEmail.objects.create(contact=new, email="new.personal@demo_email.com")
         by_main = self.stored(self.inbound(sender="new@acme.com"))
-        by_alias = self.stored(self.outbound("New.Personal@gmail.com"))
-        self.stored(self.inbound(sender="other@gmail.com"))
+        by_alias = self.stored(self.outbound("New.Personal@demo_email.com"))
+        self.stored(self.inbound(sender="other@demo_email.com"))
 
         self.assertEqual(set(scopes.contact_scope(new)), {by_main, by_alias})
 
@@ -75,7 +75,7 @@ class ScopeTests(MatchingFixtureMixin, TestCase):
 class TaskTests(MatchingFixtureMixin, TestCase):
     def test_rematch_for_contact_matches_only_waiting_emails_in_scope(self):
         waiting = self.stored(self.inbound(sender="new@acme.com"))
-        other = self.stored(self.inbound(sender="x@gmail.com"))
+        other = self.stored(self.inbound(sender="x@demo_email.com"))
         new = Contact.objects.create(client=self.acme, first_name="N", last_name="N",
                                      email="new@acme.com")
 
@@ -180,15 +180,15 @@ class ContactDeletionTests(MatchingFixtureMixin, TestCase):
         self.assertFalse(message.needs_review)
 
     def test_removing_an_extra_address_re_matches_its_emails(self):
-        alias = ContactEmail.objects.create(contact=self.anna, email="anna.k@gmail.com")
-        message = self.stored(self.inbound(sender="anna.k@gmail.com"))
+        alias = ContactEmail.objects.create(contact=self.anna, email="anna.k@demo_email.com")
+        message = self.stored(self.inbound(sender="anna.k@demo_email.com"))
         match_message(message)
 
         self.delete(alias)
 
         message.refresh_from_db()
         self.assertEqual(message.match_method, MatchMethod.STALE)
-        self.assertIn("Address anna.k@gmail.com was removed", message.match_note)
+        self.assertIn("Address anna.k@demo_email.com was removed", message.match_note)
 
     def test_deleting_the_client_still_deletes_everything(self):
         message = self.stored(self.inbound())
@@ -278,8 +278,8 @@ class ClientAdminRematchTests(MatchingFixtureMixin, TestCase):
         self.assertContains(change, "Match waiting emails")  # the button instead
 
     def test_the_button_runs_the_contact_scope(self):
-        ContactEmail.objects.create(contact=self.anna, email="anna.k@gmail.com")
-        waiting = self.stored(self.inbound(sender="anna.k@gmail.com"))
+        ContactEmail.objects.create(contact=self.anna, email="anna.k@demo_email.com")
+        waiting = self.stored(self.inbound(sender="anna.k@demo_email.com"))
 
         response = self.client.post(
             reverse("admin:clients_contact_rematch", args=[self.anna.pk]), follow=True

@@ -167,7 +167,7 @@ class ReferenceRuleTests(MatchingFixtureMixin, TestCase):
         self.assertEqual(result.contacts, [])
 
     def test_a_reference_from_an_unknown_sender_is_trusted(self):
-        result = match(self.inbound(sender="new.person@gmail.com", subject=self.website.number))
+        result = match(self.inbound(sender="new.person@demo_email.com", subject=self.website.number))
 
         self.assertEqual(result.project, self.website)
         self.assertFalse(result.needs_review)
@@ -182,7 +182,7 @@ class ThreadRuleTests(MatchingFixtureMixin, TestCase):
         )
 
     def test_a_reply_inherits_client_and_project(self):
-        result = match(self.inbound(sender="stranger@gmail.com", subject="Re: Hello",
+        result = match(self.inbound(sender="stranger@demo_email.com", subject="Re: Hello",
                                     in_reply_to="<parent@studio.hu>"))
 
         self.assertEqual(result.method, MatchMethod.THREAD)
@@ -194,7 +194,7 @@ class ThreadRuleTests(MatchingFixtureMixin, TestCase):
         self.stored(message_id="<unmatched@x.com>")
 
         result = match(self.inbound(
-            sender="stranger@gmail.com",
+            sender="stranger@demo_email.com",
             in_reply_to="<unmatched@x.com>",
             references=("<parent@studio.hu>", "<middle@acme.com>", "<unmatched@x.com>"),
         ))
@@ -229,9 +229,9 @@ class ContactRuleTests(MatchingFixtureMixin, TestCase):
         self.assertEqual(result.client, self.acme)
 
     def test_by_an_extra_address(self):
-        ContactEmail.objects.create(contact=self.anna, email="anna.k@gmail.com")
+        ContactEmail.objects.create(contact=self.anna, email="anna.k@demo_email.com")
 
-        self.assertEqual(match(self.inbound(sender="anna.k@gmail.com")).client, self.acme)
+        self.assertEqual(match(self.inbound(sender="anna.k@demo_email.com")).client, self.acme)
 
     def test_studio_and_ignored_addresses_are_never_the_client(self):
         # A Globex contact who is also on the studio's ignore list
@@ -306,7 +306,7 @@ class DomainRuleTests(MatchingFixtureMixin, TestCase):
         self.assertEqual((result.method, result.client), (MatchMethod.CONTACT, self.globex))
 
     def test_nothing_found_is_unmatched(self):
-        result = match(self.inbound(sender="someone@gmail.com"))
+        result = match(self.inbound(sender="someone@demo_email.com"))
 
         self.assertFalse(result.is_matched)
         self.assertEqual(result.method, MatchMethod.UNMATCHED)
@@ -346,7 +346,7 @@ class ApplyMatchTests(MatchingFixtureMixin, TestCase):
         self.assertEqual((message.client, message.match_method), (self.globex, MatchMethod.MANUAL))
 
     def test_a_message_is_not_its_own_ancestor(self):
-        message = self.stored(self.inbound(sender="x@gmail.com"), message_id="<self@x>",
+        message = self.stored(self.inbound(sender="x@demo_email.com"), message_id="<self@x>",
                               client=self.acme, match_method=MatchMethod.CONTACT)
         message.in_reply_to = "<self@x>"
 
