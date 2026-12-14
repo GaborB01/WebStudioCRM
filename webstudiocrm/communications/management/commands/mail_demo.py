@@ -146,7 +146,7 @@ class Command(BaseCommand):
             "Hi, attached thoughts on the homepage copy.\n\nAnna"),
             "Acme / Acme Website - Known contact; project filled (only open project)")
         add("inbox", "demo-02-reference.eml", plain(
-            headers("Nina New <nina.new@gmail.com>", studio,
+            headers("Nina New <nina.new@demo_email.com>", studio,
                     f"[{self.webshop.number}] Logo files", 29),
             "Hello, I am new at Globex. Logo files for the shop are coming."),
             f"Globex / Globex Webshop - Reference {self.webshop.number}; not flagged")
@@ -156,7 +156,7 @@ class Command(BaseCommand):
             "Thanks Anna, we will update it this week."),
             "SENT, Acme / Acme Website - Reply to a matched email; same thread as 01")
         add("inbox", "demo-04-thread-reply.eml", plain(
-            headers("Anna (home) <anna.private@gmail.com>", studio, "Re: Homepage copy", 27,
+            headers("Anna (home) <anna.private@demo_email.com>", studio, "Re: Homepage copy", 27,
                     extra=f"In-Reply-To: {studio_reply_id}\n"
                           f"References: {first_id} {studio_reply_id}"),
             "Writing from home: looks great!"),
@@ -217,7 +217,7 @@ class Command(BaseCommand):
             "Following up (my mail program drops reply headers)."),
             "Globex - joins the thread of 13 by subject (no reply headers)")
         add("inbox", "demo-16-quoted-reference.eml", plain(
-            headers("Someone <someone@gmail.com>", studio, "Re: hello", 17),
+            headers("Someone <someone@demo_email.com>", studio, "Re: hello", 17),
             f"""\
             Thanks!
 
@@ -274,7 +274,7 @@ class Command(BaseCommand):
 
         leftovers = EmailMessage.objects.filter(
             client__isnull=True, parties__address__in=[
-                "bill@initech.example", "noreply@newsletter.example", "someone@gmail.com",
+                "bill@initech.example", "noreply@newsletter.example", "someone@demo_email.com",
             ],
         ).distinct()
         unmatched = leftovers.count()
