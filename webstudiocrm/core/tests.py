@@ -175,7 +175,7 @@ class StudioProfileAdminTests(TestCase):
                 "bank_accounts-INITIAL_FORMS": 0,
                 "bank_accounts-0-currency": "EUR",
                 "bank_accounts-0-bank_name": "OTP",
-                "bank_accounts-0-iban": "HU42117730161111101800000000",
+                "bank_accounts-0-iban": "HUDEMO123456789000000000",
             },
         )
 
